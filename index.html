@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sea Sender Bus Cloze – 20 Pages (Assessable)</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --ink:#1b1f2a; --muted:#5b6273; --line:#d9dce6; --accent:#2b59c3;
+      --shadow:0 10px 30px rgba(0,0,0,.08); --radius:18px;
+      --blend:#4b0082; /* dark purple */
+      --rc:#006400;    /* dark green */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Century Gothic, Arial, sans-serif;background:var(--bg);color:var(--ink)}
+    .wrap{max-width:100%;margin:16px auto;padding:0 16px 26px}
+    .top{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+    .title{font-size:22px;font-weight:700;margin:0}
+    .sub{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.35}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;justify-content:flex-end}
+    label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+    select,input[type="date"],input[type="text"]{
+      height:38px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:#fff;
+      font-size:14px;color:var(--ink);min-width:190px;outline:none
+    }
+
+    .navTop{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px;
+    }
+
+    .pageBar{
+      display:flex; gap:6px; align-items:center; justify-content:flex-end;
+      max-width:100%; overflow:auto; padding:2px 2px 2px 2px;
+      scrollbar-width:thin;
+    }
+    .pageBtn{
+      height:30px; min-width:34px; padding:0 8px; border-radius:999px;
+      border:1px solid var(--line); background:#fff; cursor:pointer; font-weight:800; font-size:12px;
+    }
+    .pageBtn.active{
+      background:var(--accent); border-color:var(--accent); color:#fff;
+    }
+    
+    .navLeft{display:flex;align-items:center;gap:10px}
+    .navRight{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .chip{font-size:12px;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#1e3a8a;border:1px solid #c7d2fe;white-space:nowrap}
+
+    button{height:40px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+    button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    button.small{height:36px;border-radius:12px;padding:0 10px}
+
+    .grid{display:grid;grid-template-columns:420px 1fr;gap:14px}
+    @media (max-width: 1040px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+    .cardHead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cardHead h2{margin:0;font-size:16px;font-weight:700}
+
+    .bank{position:sticky;top:0;z-index:5;background:var(--card)}
+    .hint{padding:10px 12px 0;color:var(--muted);font-size:13px;line-height:1.35}
+    .bankBody{padding:12px;max-height:64vh;overflow:auto;scroll-padding-bottom:180px}
+    .tokenGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .token{
+      user-select:none;font-size:20px;padding:10px 8px;border-radius:12px;border:1px solid var(--line);background:#fff;
+      text-align:center;cursor:grab;font-weight:700;box-shadow:0 6px 14px rgba(0,0,0,.06);touch-action:none;line-height:1.1;
+      transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .token:hover{transform:translateY(-1px);box-shadow:0 10px 18px rgba(0,0,0,.09)}
+    .token:active{cursor:grabbing}
+    .token.dragging{opacity:.88;transform:scale(1.03);box-shadow:0 14px 26px rgba(0,0,0,.16)}
+    .token .emo{margin-right:6px}
+
+    .scrollBox{max-height:76vh;overflow:auto;padding:12px;scroll-padding-bottom:180px}
+    .sent{ width:100%;font-size:20px;padding:12px;border:1px solid var(--line);border-radius:14px;margin:0 0 12px;background:#fff;line-height:1.5}
+
+    /* Cleaner snap-in blanks */
+    .blank{
+      display:inline-flex;align-items:center;justify-content:center;
+      min-width:170px; height:40px;
+      font-size:20px;font-weight:700;border:2px dashed #cbd5e1;border-radius:12px;background:#f8fafc;margin:0 6px;
+      vertical-align:middle;padding:0 8px;
+      transition:box-shadow .14s ease, outline .14s ease, background .14s ease;
+    }
+    .blank.dragover{
+      background:#eef2ff;
+      box-shadow:0 0 0 4px rgba(43,89,195,.12);
+      outline:3px solid rgba(43,89,195,.22);
+    }
+    .blank.justDropped{
+      border-style:solid;
+      border-color:#93c5fd;
+      box-shadow:0 0 0 6px rgba(59,130,246,.12);
+    }
+
+    .blankToken{
+      width:100%; max-width:100%;
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      font-size:20px;font-weight:700;
+      padding:6px 8px;
+      border-radius:10px;border:1px solid #c7d2fe;
+      background:linear-gradient(180deg,#eef2ff,#e0e7ff);
+      color:#1e3a8a;cursor:grab;
+      box-shadow:0 8px 16px rgba(0,0,0,.08);
+      line-height:1.1;
+      transform:translateZ(0);
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .blankToken.snap{transform:scale(1.02);box-shadow:0 12px 22px rgba(0,0,0,.12)}
+    .blankToken .emo{margin-right:4px}
+
+    .controls{
+      display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;
+      padding:12px;border-top:1px solid var(--line);background:var(--card);
+      position:sticky;bottom:0;z-index:6;
+    }
+    .controlsLeft{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .controlsRight{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:999;padding:18px}
+    .overlay.show{display:flex}
+    .overlayCard{width:min(600px,100%);background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);padding:16px}
+    .overlayTitle{font-weight:900;margin:0 0 8px;font-size:16px}
+    .overlayMsg{margin:0;color:var(--muted);font-size:14px;line-height:1.35}
+    .overlayBtns{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+
+    .blend{color:var(--blend);font-weight:900}
+    .rctrl{color:var(--rc);font-weight:900}
+  
+    .blankSelect{
+      font-family: Century Gothic, Arial, sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: #fff;
+      min-width: 180px;
+      margin: 0 6px;
+      vertical-align: middle;
+    }
+    .blankSelect:focus{ outline: 3px solid rgba(43,89,195,.25); }
+    /* Hide drag bank UI (now using dropdowns) */
+    #tokenGrid, .tokenGrid, .bankCard, #bankCard { display:none !important; }
+
+/* === FORCE CLEAN FULL-WIDTH LAYOUT === */
+html, body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.wrap {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 12px 16px 24px 16px !important;
+}
+
+.card {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+.sent {
+  width: 100% !important;
+  display: block;
+}
+
+#elTextScroll,
+.textScroll,
+.sentences {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+/* Remove any leftover side columns or gutters */
+.side,
+.sidebar,
+.rightCol,
+.leftCol {
+  display: none !important;
+}
+
+/* Make dropdown blanks flow naturally inline */
+.blankSelect {
+  min-width: 220px;
+  margin: 0 6px;
+}
+
+/* === FULL-WIDTH FIX: REMOVE 2-COLUMN GRID + MAKE CONTENT SPAN SCREEN === */
+.grid{
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+}
+@media (min-width: 1041px){
+  .grid{ grid-template-columns: 1fr !important; }
+}
+
+/* Ensure any internal width caps are removed */
+.pageBar{ max-width: none !important; width: 100% !important; justify-content: flex-start !important; }
+.navRow{ width: 100% !important; max-width: none !important; }
+.controlsRow, .topRow, .headerRow{ width: 100% !important; max-width: none !important; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 class="title">Sea Sender Bus Cloze – 20 Pages</h1>
+        <p class="sub">
+          Drag tokens into the blanks. You can drag a token back out to the word bank.
+          Blends are dark purple and bold. R-controlled vowel parts (ar, or, ir, er, ur) are dark green and bold.
+        </p>
+      </div>
+      <div class="meta">
+        <label>Tree Name
+          <select id="treeName"><option value="">Select a tree</option>
+            <option>Acacia</option>
+            <option>Apple</option>
+            <option>Ash</option>
+            <option>Aspen</option>
+            <option>Beech</option>
+            <option>Birch</option>
+            <option>Cedar</option>
+            <option>Cherry</option>
+            <option>Chestnut</option>
+            <option>Cottonwood</option>
+            <option>Cypress</option>
+            <option>Dogwood</option>
+            <option>Elm</option>
+            <option>Fir</option>
+            <option>Hawthorn</option>
+            <option>Hemlock</option>
+            <option>Hickory</option>
+            <option>Juniper</option>
+            <option>Larch</option>
+            <option>Linden</option>
+            <option>Locust</option>
+            <option>Magnolia</option>
+            <option>Maple</option>
+            <option>Oak</option>
+            <option>Olive</option>
+            <option>Palm</option>
+            <option>Peach</option>
+            <option>Pear</option>
+            <option>Pine</option>
+            <option>Plum</option>
+            <option>Poplar</option>
+            <option>Redwood</option>
+            <option>Rowan</option>
+            <option>Spruce</option>
+            <option>Sycamore</option>
+            <option>Teak</option>
+            <option>Walnut</option>
+            <option>Willow</option>
+            <option>Yew</option>
+            <option>Zelkova</option></select>
+        </label>
+        <label>Date
+          <input id="theDate" type="date" />
+        </label>
+        <label>Student ID
+          <input id="studentId" type="text" placeholder="Type ID" />
+        </label>
+      </div>
+    </div>
+
+    <div class="navTop">
+      <div class="navLeft">
+        <button class="small" id="btnPrevTop">Prev</button>
+        <button class="small" id="btnNextTop">Next</button>
+        <span class="chip" id="pageChipTop">Page 1 of 20</span>
+      </div>
+      <div class="navRight">
+        <div class="pageBar" id="pageBar" aria-label="Page buttons"></div>
+
+        <span class="chip" id="bankChipTop">Page 1 tokens</span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card bank" id="bankCard">
+        <div class="cardHead">
+          <h2>Word Bank</h2>
+          <span class="chip" id="bankChip">Page 1 tokens</span>
+        </div>
+        <div class="hint">Tokens stay in the same order. No reshuffle.</div>
+        <div class="bankBody" id="bankScroll">
+          <div class="tokenGrid" id="tokenGrid"></div>
+        </div>
+
+        <div class="controls">
+          <div class="controlsLeft">
+            <button id="btnReset" title="Hold SHIFT and click to reset this page">Reset Page</button>
+          </div>
+          <div class="controlsRight">
+            <button id="btnSubmit" class="primary">Submit</button>
+            <button class="small" id="btnNextBottom">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h2>Sentences</h2>
+          <span class="chip" id="pageChip">Page 1 of 20</span>
+        </div>
+        <div class="scrollBox" id="textScroll">
+          <div id="sentences"></div>
+          <div style="height:180px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form name="sea-sender-bus-20x10-phonics" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" style="display:none">
+    <input type="hidden" name="form-name" value="sea-sender-bus-20x10-phonics" />
+    <input type="hidden" name="bot-field" />
+    <input type="hidden" name="tree_name" />
+    <input type="hidden" name="date" />
+    <input type="hidden" name="student_id" />
+    <input type="hidden" name="p01_b01_student" />
+    <input type="hidden" name="p01_b01_correct" />
+    <input type="hidden" name="p01_b01_result" />
+    <input type="hidden" name="p01_b02_student" />
+    <input type="hidden" name="p01_b02_correct" />
+    <input type="hidden" name="p01_b02_result" />
+    <input type="hidden" name="p01_b03_student" />
+    <input type="hidden" name="p01_b03_correct" />
+    <input type="hidden" name="p01_b03_result" />
+    <input type="hidden" name="p01_b04_student" />
+    <input type="hidden" name="p01_b04_correct" />
+    <input type="hidden" name="p01_b04_result" />
+    <input type="hidden" name="p01_b05_student" />
+    <input type="hidden" name="p01_b05_correct" />
+    <input type="hidden" name="p01_b05_result" />
+    <input type="hidden" name="p01_b06_student" />
+    <input type="hidden" name="p01_b06_correct" />
+    <input type="hidden" name="p01_b06_result" />
+    <input type="hidden" name="p01_b07_student" />
+    <input type="hidden" name="p01_b07_correct" />
+    <input type="hidden" name="p01_b07_result" />
+    <input type="hidden" name="p01_b08_student" />
+    <input type="hidden" name="p01_b08_correct" />
+    <input type="hidden" name="p01_b08_result" />
+    <input type="hidden" name="p01_b09_student" />
+    <input type="hidden" name="p01_b09_correct" />
+    <input type="hidden" name="p01_b09_result" />
+    <input type="hidden" name="p01_b10_student" />
+    <input type="hidden" name="p01_b10_correct" />
+    <input type="hidden" name="p01_b10_result" />
+    <input type="hidden" name="p02_b01_student" />
+    <input type="hidden" name="p02_b01_correct" />
+    <input type="hidden" name="p02_b01_result" />
+    <input type="hidden" name="p02_b02_student" />
+    <input type="hidden" name="p02_b02_correct" />
+    <input type="hidden" name="p02_b02_result" />
+    <input type="hidden" name="p02_b03_student" />
+    <input type="hidden" name="p02_b03_correct" />
+    <input type="hidden" name="p02_b03_result" />
+    <input type="hidden" name="p02_b04_student" />
+    <input type="hidden" name="p02_b04_correct" />
+    <input type="hidden" name="p02_b04_result" />
+    <input type="hidden" name="p02_b05_student" />
+    <input type="hidden" name="p02_b05_correct" />
+    <input type="hidden" name="p02_b05_result" />
+    <input type="hidden" name="p02_b06_student" />
+    <input type="hidden" name="p02_b06_correct" />
+    <input type="hidden" name="p02_b06_result" />
+    <input type="hidden" name="p02_b07_student" />
+    <input type="hidden" name="p02_b07_correct" />
+    <input type="hidden" name="p02_b07_result" />
+    <input type="hidden" name="p02_b08_student" />
+    <input type="hidden" name="p02_b08_correct" />
+    <input type="hidden" name="p02_b08_result" />
+    <input type="hidden" name="p02_b09_student" />
+    <input type="hidden" name="p02_b09_correct" />
+    <input type="hidden" name="p02_b09_result" />
+    <input type="hidden" name="p02_b10_student" />
+    <input type="hidden" name="p02_b10_correct" />
+    <input type="hidden" name="p02_b10_result" />
+    <input type="hidden" name="p03_b01_student" />
+    <input type="hidden" name="p03_b01_correct" />
+    <input type="hidden" name="p03_b01_result" />
+    <input type="hidden" name="p03_b02_student" />
+    <input type="hidden" name="p03_b02_correct" />
+    <input type="hidden" name="p03_b02_result" />
+    <input type="hidden" name="p03_b03_student" />
+    <input type="hidden" name="p03_b03_correct" />
+    <input type="hidden" name="p03_b03_result" />
+    <input type="hidden" name="p03_b04_student" />
+    <input type="hidden" name="p03_b04_correct" />
+    <input type="hidden" name="p03_b04_result" />
+    <input type="hidden" name="p03_b05_student" />
+    <input type="hidden" name="p03_b05_correct" />
+    <input type="hidden" name="p03_b05_result" />
+    <input type="hidden" name="p03_b06_student" />
+    <input type="hidden" name="p03_b06_correct" />
+    <input type="hidden" name="p03_b06_result" />
+    <input type="hidden" name="p03_b07_student" />
+    <input type="hidden" name="p03_b07_correct" />
+    <input type="hidden" name="p03_b07_result" />
+    <input type="hidden" name="p03_b08_student" />
+    <input type="hidden" name="p03_b08_correct" />
+    <input type="hidden" name="p03_b08_result" />
+    <input type="hidden" name="p03_b09_student" />
+    <input type="hidden" name="p03_b09_correct" />
+    <input type="hidden" name="p03_b09_result" />
+    <input type="hidden" name="p03_b10_student" />
+    <input type="hidden" name="p03_b10_correct" />
+    <input type="hidden" name="p03_b10_result" />
+    <input type="hidden" name="p04_b01_student" />
+    <input type="hidden" name="p04_b01_correct" />
+    <input type="hidden" name="p04_b01_result" />
+    <input type="hidden" name="p04_b02_student" />
+    <input type="hidden" name="p04_b02_correct" />
+    <input type="hidden" name="p04_b02_result" />
+    <input type="hidden" name="p04_b03_student" />
+    <input type="hidden" name="p04_b03_correct" />
+    <input type="hidden" name="p04_b03_result" />
+    <input type="hidden" name="p04_b04_student" />
+    <input type="hidden" name="p04_b04_correct" />
+    <input type="hidden" name="p04_b04_result" />
+    <input type="hidden" name="p04_b05_student" />
+    <input type="hidden" name="p04_b05_correct" />
+    <input type="hidden" name="p04_b05_result" />
+    <input type="hidden" name="p04_b06_student" />
+    <input type="hidden" name="p04_b06_correct" />
+    <input type="hidden" name="p04_b06_result" />
+    <input type="hidden" name="p04_b07_student" />
+    <input type="hidden" name="p04_b07_correct" />
+    <input type="hidden" name="p04_b07_result" />
+    <input type="hidden" name="p04_b08_student" />
+    <input type="hidden" name="p04_b08_correct" />
+    <input type="hidden" name="p04_b08_result" />
+    <input type="hidden" name="p04_b09_student" />
+    <input type="hidden" name="p04_b09_correct" />
+    <input type="hidden" name="p04_b09_result" />
+    <input type="hidden" name="p04_b10_student" />
+    <input type="hidden" name="p04_b10_correct" />
+    <input type="hidden" name="p04_b10_result" />
+    <input type="hidden" name="p05_b01_student" />
+    <input type="hidden" name="p05_b01_correct" />
+    <input type="hidden" name="p05_b01_result" />
+    <input type="hidden" name="p05_b02_student" />
+    <input type="hidden" name="p05_b02_correct" />
+    <input type="hidden" name="p05_b02_result" />
+    <input type="hidden" name="p05_b03_student" />
+    <input type="hidden" name="p05_b03_correct" />
+    <input type="hidden" name="p05_b03_result" />
+    <input type="hidden" name="p05_b04_student" />
+    <input type="hidden" name="p05_b04_correct" />
+    <input type="hidden" name="p05_b04_result" />
+    <input type="hidden" name="p05_b05_student" />
+    <input type="hidden" name="p05_b05_correct" />
+    <input type="hidden" name="p05_b05_result" />
+    <input type="hidden" name="p05_b06_student" />
+    <input type="hidden" name="p05_b06_correct" />
+    <input type="hidden" name="p05_b06_result" />
+    <input type="hidden" name="p05_b07_student" />
+    <input type="hidden" name="p05_b07_correct" />
+    <input type="hidden" name="p05_b07_result" />
+    <input type="hidden" name="p05_b08_student" />
+    <input type="hidden" name="p05_b08_correct" />
+    <input type="hidden" name="p05_b08_result" />
+    <input type="hidden" name="p05_b09_student" />
+    <input type="hidden" name="p05_b09_correct" />
+    <input type="hidden" name="p05_b09_result" />
+    <input type="hidden" name="p05_b10_student" />
+    <input type="hidden" name="p05_b10_correct" />
+    <input type="hidden" name="p05_b10_result" />
+    <input type="hidden" name="p06_b01_student" />
+    <input type="hidden" name="p06_b01_correct" />
+    <input type="hidden" name="p06_b01_result" />
+    <input type="hidden" name="p06_b02_student" />
+    <input type="hidden" name="p06_b02_correct" />
+    <input type="hidden" name="p06_b02_result" />
+    <input type="hidden" name="p06_b03_student" />
+    <input type="hidden" name="p06_b03_correct" />
+    <input type="hidden" name="p06_b03_result" />
+    <input type="hidden" name="p06_b04_student" />
+    <input type="hidden" name="p06_b04_correct" />
+    <input type="hidden" name="p06_b04_result" />
+    <input type="hidden" name="p06_b05_student" />
+    <input type="hidden" name="p06_b05_correct" />
+    <input type="hidden" name="p06_b05_result" />
+    <input type="hidden" name="p06_b06_student" />
+    <input type="hidden" name="p06_b06_correct" />
+    <input type="hidden" name="p06_b06_result" />
+    <input type="hidden" name="p06_b07_student" />
+    <input type="hidden" name="p06_b07_correct" />
+    <input type="hidden" name="p06_b07_result" />
+    <input type="hidden" name="p06_b08_student" />
+    <input type="hidden" name="p06_b08_correct" />
+    <input type="hidden" name="p06_b08_result" />
+    <input type="hidden" name="p06_b09_student" />
+    <input type="hidden" name="p06_b09_correct" />
+    <input type="hidden" name="p06_b09_result" />
+    <input type="hidden" name="p06_b10_student" />
+    <input type="hidden" name="p06_b10_correct" />
+    <input type="hidden" name="p06_b10_result" />
+    <input type="hidden" name="p07_b01_student" />
+    <input type="hidden" name="p07_b01_correct" />
+    <input type="hidden" name="p07_b01_result" />
+    <input type="hidden" name="p07_b02_student" />
+    <input type="hidden" name="p07_b02_correct" />
+    <input type="hidden" name="p07_b02_result" />
+    <input type="hidden" name="p07_b03_student" />
+    <input type="hidden" name="p07_b03_correct" />
+    <input type="hidden" name="p07_b03_result" />
+    <input type="hidden" name="p07_b04_student" />
+    <input type="hidden" name="p07_b04_correct" />
+    <input type="hidden" name="p07_b04_result" />
+    <input type="hidden" name="p07_b05_student" />
+    <input type="hidden" name="p07_b05_correct" />
+    <input type="hidden" name="p07_b05_result" />
+    <input type="hidden" name="p07_b06_student" />
+    <input type="hidden" name="p07_b06_correct" />
+    <input type="hidden" name="p07_b06_result" />
+    <input type="hidden" name="p07_b07_student" />
+    <input type="hidden" name="p07_b07_correct" />
+    <input type="hidden" name="p07_b07_result" />
+    <input type="hidden" name="p07_b08_student" />
+    <input type="hidden" name="p07_b08_correct" />
+    <input type="hidden" name="p07_b08_result" />
+    <input type="hidden" name="p07_b09_student" />
+    <input type="hidden" name="p07_b09_correct" />
+    <input type="hidden" name="p07_b09_result" />
+    <input type="hidden" name="p07_b10_student" />
+    <input type="hidden" name="p07_b10_correct" />
+    <input type="hidden" name="p07_b10_result" />
+    <input type="hidden" name="p08_b01_student" />
+    <input type="hidden" name="p08_b01_correct" />
+    <input type="hidden" name="p08_b01_result" />
+    <input type="hidden" name="p08_b02_student" />
+    <input type="hidden" name="p08_b02_correct" />
+    <input type="hidden" name="p08_b02_result" />
+    <input type="hidden" name="p08_b03_student" />
+    <input type="hidden" name="p08_b03_correct" />
+    <input type="hidden" name="p08_b03_result" />
+    <input type="hidden" name="p08_b04_student" />
+    <input type="hidden" name="p08_b04_correct" />
+    <input type="hidden" name="p08_b04_result" />
+    <input type="hidden" name="p08_b05_student" />
+    <input type="hidden" name="p08_b05_correct" />
+    <input type="hidden" name="p08_b05_result" />
+    <input type="hidden" name="p08_b06_student" />
+    <input type="hidden" name="p08_b06_correct" />
+    <input type="hidden" name="p08_b06_result" />
+    <input type="hidden" name="p08_b07_student" />
+    <input type="hidden" name="p08_b07_correct" />
+    <input type="hidden" name="p08_b07_result" />
+    <input type="hidden" name="p08_b08_student" />
+    <input type="hidden" name="p08_b08_correct" />
+    <input type="hidden" name="p08_b08_result" />
+    <input type="hidden" name="p08_b09_student" />
+    <input type="hidden" name="p08_b09_correct" />
+    <input type="hidden" name="p08_b09_result" />
+    <input type="hidden" name="p08_b10_student" />
+    <input type="hidden" name="p08_b10_correct" />
+    <input type="hidden" name="p08_b10_result" />
+    <input type="hidden" name="p09_b01_student" />
+    <input type="hidden" name="p09_b01_correct" />
+    <input type="hidden" name="p09_b01_result" />
+    <input type="hidden" name="p09_b02_student" />
+    <input type="hidden" name="p09_b02_correct" />
+    <input type="hidden" name="p09_b02_result" />
+    <input type="hidden" name="p09_b03_student" />
+    <input type="hidden" name="p09_b03_correct" />
+    <input type="hidden" name="p09_b03_result" />
+    <input type="hidden" name="p09_b04_student" />
+    <input type="hidden" name="p09_b04_correct" />
+    <input type="hidden" name="p09_b04_result" />
+    <input type="hidden" name="p09_b05_student" />
+    <input type="hidden" name="p09_b05_correct" />
+    <input type="hidden" name="p09_b05_result" />
+    <input type="hidden" name="p09_b06_student" />
+    <input type="hidden" name="p09_b06_correct" />
+    <input type="hidden" name="p09_b06_result" />
+    <input type="hidden" name="p09_b07_student" />
+    <input type="hidden" name="p09_b07_correct" />
+    <input type="hidden" name="p09_b07_result" />
+    <input type="hidden" name="p09_b08_student" />
+    <input type="hidden" name="p09_b08_correct" />
+    <input type="hidden" name="p09_b08_result" />
+    <input type="hidden" name="p09_b09_student" />
+    <input type="hidden" name="p09_b09_correct" />
+    <input type="hidden" name="p09_b09_result" />
+    <input type="hidden" name="p09_b10_student" />
+    <input type="hidden" name="p09_b10_correct" />
+    <input type="hidden" name="p09_b10_result" />
+    <input type="hidden" name="p10_b01_student" />
+    <input type="hidden" name="p10_b01_correct" />
+    <input type="hidden" name="p10_b01_result" />
+    <input type="hidden" name="p10_b02_student" />
+    <input type="hidden" name="p10_b02_correct" />
+    <input type="hidden" name="p10_b02_result" />
+    <input type="hidden" name="p10_b03_student" />
+    <input type="hidden" name="p10_b03_correct" />
+    <input type="hidden" name="p10_b03_result" />
+    <input type="hidden" name="p10_b04_student" />
+    <input type="hidden" name="p10_b04_correct" />
+    <input type="hidden" name="p10_b04_result" />
+    <input type="hidden" name="p10_b05_student" />
+    <input type="hidden" name="p10_b05_correct" />
+    <input type="hidden" name="p10_b05_result" />
+    <input type="hidden" name="p10_b06_student" />
+    <input type="hidden" name="p10_b06_correct" />
+    <input type="hidden" name="p10_b06_result" />
+    <input type="hidden" name="p10_b07_student" />
+    <input type="hidden" name="p10_b07_correct" />
+    <input type="hidden" name="p10_b07_result" />
+    <input type="hidden" name="p10_b08_student" />
+    <input type="hidden" name="p10_b08_correct" />
+    <input type="hidden" name="p10_b08_result" />
+    <input type="hidden" name="p10_b09_student" />
+    <input type="hidden" name="p10_b09_correct" />
+    <input type="hidden" name="p10_b09_result" />
+    <input type="hidden" name="p10_b10_student" />
+    <input type="hidden" name="p10_b10_correct" />
+    <input type="hidden" name="p10_b10_result" />
+    <input type="hidden" name="p11_b01_student" />
+    <input type="hidden" name="p11_b01_correct" />
+    <input type="hidden" name="p11_b01_result" />
+    <input type="hidden" name="p11_b02_student" />
+    <input type="hidden" name="p11_b02_correct" />
+    <input type="hidden" name="p11_b02_result" />
+    <input type="hidden" name="p11_b03_student" />
+    <input type="hidden" name="p11_b03_correct" />
+    <input type="hidden" name="p11_b03_result" />
+    <input type="hidden" name="p11_b04_student" />
+    <input type="hidden" name="p11_b04_correct" />
+    <input type="hidden" name="p11_b04_result" />
+    <input type="hidden" name="p11_b05_student" />
+    <input type="hidden" name="p11_b05_correct" />
+    <input type="hidden" name="p11_b05_result" />
+    <input type="hidden" name="p11_b06_student" />
+    <input type="hidden" name="p11_b06_correct" />
+    <input type="hidden" name="p11_b06_result" />
+    <input type="hidden" name="p11_b07_student" />
+    <input type="hidden" name="p11_b07_correct" />
+    <input type="hidden" name="p11_b07_result" />
+    <input type="hidden" name="p11_b08_student" />
+    <input type="hidden" name="p11_b08_correct" />
+    <input type="hidden" name="p11_b08_result" />
+    <input type="hidden" name="p11_b09_student" />
+    <input type="hidden" name="p11_b09_correct" />
+    <input type="hidden" name="p11_b09_result" />
+    <input type="hidden" name="p11_b10_student" />
+    <input type="hidden" name="p11_b10_correct" />
+    <input type="hidden" name="p11_b10_result" />
+    <input type="hidden" name="p12_b01_student" />
+    <input type="hidden" name="p12_b01_correct" />
+    <input type="hidden" name="p12_b01_result" />
+    <input type="hidden" name="p12_b02_student" />
+    <input type="hidden" name="p12_b02_correct" />
+    <input type="hidden" name="p12_b02_result" />
+    <input type="hidden" name="p12_b03_student" />
+    <input type="hidden" name="p12_b03_correct" />
+    <input type="hidden" name="p12_b03_result" />
+    <input type="hidden" name="p12_b04_student" />
+    <input type="hidden" name="p12_b04_correct" />
+    <input type="hidden" name="p12_b04_result" />
+    <input type="hidden" name="p12_b05_student" />
+    <input type="hidden" name="p12_b05_correct" />
+    <input type="hidden" name="p12_b05_result" />
+    <input type="hidden" name="p12_b06_student" />
+    <input type="hidden" name="p12_b06_correct" />
+    <input type="hidden" name="p12_b06_result" />
+    <input type="hidden" name="p12_b07_student" />
+    <input type="hidden" name="p12_b07_correct" />
+    <input type="hidden" name="p12_b07_result" />
+    <input type="hidden" name="p12_b08_student" />
+    <input type="hidden" name="p12_b08_correct" />
+    <input type="hidden" name="p12_b08_result" />
+    <input type="hidden" name="p12_b09_student" />
+    <input type="hidden" name="p12_b09_correct" />
+    <input type="hidden" name="p12_b09_result" />
+    <input type="hidden" name="p12_b10_student" />
+    <input type="hidden" name="p12_b10_correct" />
+    <input type="hidden" name="p12_b10_result" />
+    <input type="hidden" name="p13_b01_student" />
+    <input type="hidden" name="p13_b01_correct" />
+    <input type="hidden" name="p13_b01_result" />
+    <input type="hidden" name="p13_b02_student" />
+    <input type="hidden" name="p13_b02_correct" />
+    <input type="hidden" name="p13_b02_result" />
+    <input type="hidden" name="p13_b03_student" />
+    <input type="hidden" name="p13_b03_correct" />
+    <input type="hidden" name="p13_b03_result" />
+    <input type="hidden" name="p13_b04_student" />
+    <input type="hidden" name="p13_b04_correct" />
+    <input type="hidden" name="p13_b04_result" />
+    <input type="hidden" name="p13_b05_student" />
+    <input type="hidden" name="p13_b05_correct" />
+    <input type="hidden" name="p13_b05_result" />
+    <input type="hidden" name="p13_b06_student" />
+    <input type="hidden" name="p13_b06_correct" />
+    <input type="hidden" name="p13_b06_result" />
+    <input type="hidden" name="p13_b07_student" />
+    <input type="hidden" name="p13_b07_correct" />
+    <input type="hidden" name="p13_b07_result" />
+    <input type="hidden" name="p13_b08_student" />
+    <input type="hidden" name="p13_b08_correct" />
+    <input type="hidden" name="p13_b08_result" />
+    <input type="hidden" name="p13_b09_student" />
+    <input type="hidden" name="p13_b09_correct" />
+    <input type="hidden" name="p13_b09_result" />
+    <input type="hidden" name="p13_b10_student" />
+    <input type="hidden" name="p13_b10_correct" />
+    <input type="hidden" name="p13_b10_result" />
+    <input type="hidden" name="p14_b01_student" />
+    <input type="hidden" name="p14_b01_correct" />
+    <input type="hidden" name="p14_b01_result" />
+    <input type="hidden" name="p14_b02_student" />
+    <input type="hidden" name="p14_b02_correct" />
+    <input type="hidden" name="p14_b02_result" />
+    <input type="hidden" name="p14_b03_student" />
+    <input type="hidden" name="p14_b03_correct" />
+    <input type="hidden" name="p14_b03_result" />
+    <input type="hidden" name="p14_b04_student" />
+    <input type="hidden" name="p14_b04_correct" />
+    <input type="hidden" name="p14_b04_result" />
+    <input type="hidden" name="p14_b05_student" />
+    <input type="hidden" name="p14_b05_correct" />
+    <input type="hidden" name="p14_b05_result" />
+    <input type="hidden" name="p14_b06_student" />
+    <input type="hidden" name="p14_b06_correct" />
+    <input type="hidden" name="p14_b06_result" />
+    <input type="hidden" name="p14_b07_student" />
+    <input type="hidden" name="p14_b07_correct" />
+    <input type="hidden" name="p14_b07_result" />
+    <input type="hidden" name="p14_b08_student" />
+    <input type="hidden" name="p14_b08_correct" />
+    <input type="hidden" name="p14_b08_result" />
+    <input type="hidden" name="p14_b09_student" />
+    <input type="hidden" name="p14_b09_correct" />
+    <input type="hidden" name="p14_b09_result" />
+    <input type="hidden" name="p14_b10_student" />
+    <input type="hidden" name="p14_b10_correct" />
+    <input type="hidden" name="p14_b10_result" />
+    <input type="hidden" name="p15_b01_student" />
+    <input type="hidden" name="p15_b01_correct" />
+    <input type="hidden" name="p15_b01_result" />
+    <input type="hidden" name="p15_b02_student" />
+    <input type="hidden" name="p15_b02_correct" />
+    <input type="hidden" name="p15_b02_result" />
+    <input type="hidden" name="p15_b03_student" />
+    <input type="hidden" name="p15_b03_correct" />
+    <input type="hidden" name="p15_b03_result" />
+    <input type="hidden" name="p15_b04_student" />
+    <input type="hidden" name="p15_b04_correct" />
+    <input type="hidden" name="p15_b04_result" />
+    <input type="hidden" name="p15_b05_student" />
+    <input type="hidden" name="p15_b05_correct" />
+    <input type="hidden" name="p15_b05_result" />
+    <input type="hidden" name="p15_b06_student" />
+    <input type="hidden" name="p15_b06_correct" />
+    <input type="hidden" name="p15_b06_result" />
+    <input type="hidden" name="p15_b07_student" />
+    <input type="hidden" name="p15_b07_correct" />
+    <input type="hidden" name="p15_b07_result" />
+    <input type="hidden" name="p15_b08_student" />
+    <input type="hidden" name="p15_b08_correct" />
+    <input type="hidden" name="p15_b08_result" />
+    <input type="hidden" name="p15_b09_student" />
+    <input type="hidden" name="p15_b09_correct" />
+    <input type="hidden" name="p15_b09_result" />
+    <input type="hidden" name="p15_b10_student" />
+    <input type="hidden" name="p15_b10_correct" />
+    <input type="hidden" name="p15_b10_result" />
+    <input type="hidden" name="p16_b01_student" />
+    <input type="hidden" name="p16_b01_correct" />
+    <input type="hidden" name="p16_b01_result" />
+    <input type="hidden" name="p16_b02_student" />
+    <input type="hidden" name="p16_b02_correct" />
+    <input type="hidden" name="p16_b02_result" />
+    <input type="hidden" name="p16_b03_student" />
+    <input type="hidden" name="p16_b03_correct" />
+    <input type="hidden" name="p16_b03_result" />
+    <input type="hidden" name="p16_b04_student" />
+    <input type="hidden" name="p16_b04_correct" />
+    <input type="hidden" name="p16_b04_result" />
+    <input type="hidden" name="p16_b05_student" />
+    <input type="hidden" name="p16_b05_correct" />
+    <input type="hidden" name="p16_b05_result" />
+    <input type="hidden" name="p16_b06_student" />
+    <input type="hidden" name="p16_b06_correct" />
+    <input type="hidden" name="p16_b06_result" />
+    <input type="hidden" name="p16_b07_student" />
+    <input type="hidden" name="p16_b07_correct" />
+    <input type="hidden" name="p16_b07_result" />
+    <input type="hidden" name="p16_b08_student" />
+    <input type="hidden" name="p16_b08_correct" />
+    <input type="hidden" name="p16_b08_result" />
+    <input type="hidden" name="p16_b09_student" />
+    <input type="hidden" name="p16_b09_correct" />
+    <input type="hidden" name="p16_b09_result" />
+    <input type="hidden" name="p16_b10_student" />
+    <input type="hidden" name="p16_b10_correct" />
+    <input type="hidden" name="p16_b10_result" />
+    <input type="hidden" name="p17_b01_student" />
+    <input type="hidden" name="p17_b01_correct" />
+    <input type="hidden" name="p17_b01_result" />
+    <input type="hidden" name="p17_b02_student" />
+    <input type="hidden" name="p17_b02_correct" />
+    <input type="hidden" name="p17_b02_result" />
+    <input type="hidden" name="p17_b03_student" />
+    <input type="hidden" name="p17_b03_correct" />
+    <input type="hidden" name="p17_b03_result" />
+    <input type="hidden" name="p17_b04_student" />
+    <input type="hidden" name="p17_b04_correct" />
+    <input type="hidden" name="p17_b04_result" />
+    <input type="hidden" name="p17_b05_student" />
+    <input type="hidden" name="p17_b05_correct" />
+    <input type="hidden" name="p17_b05_result" />
+    <input type="hidden" name="p17_b06_student" />
+    <input type="hidden" name="p17_b06_correct" />
+    <input type="hidden" name="p17_b06_result" />
+    <input type="hidden" name="p17_b07_student" />
+    <input type="hidden" name="p17_b07_correct" />
+    <input type="hidden" name="p17_b07_result" />
+    <input type="hidden" name="p17_b08_student" />
+    <input type="hidden" name="p17_b08_correct" />
+    <input type="hidden" name="p17_b08_result" />
+    <input type="hidden" name="p17_b09_student" />
+    <input type="hidden" name="p17_b09_correct" />
+    <input type="hidden" name="p17_b09_result" />
+    <input type="hidden" name="p17_b10_student" />
+    <input type="hidden" name="p17_b10_correct" />
+    <input type="hidden" name="p17_b10_result" />
+    <input type="hidden" name="p18_b01_student" />
+    <input type="hidden" name="p18_b01_correct" />
+    <input type="hidden" name="p18_b01_result" />
+    <input type="hidden" name="p18_b02_student" />
+    <input type="hidden" name="p18_b02_correct" />
+    <input type="hidden" name="p18_b02_result" />
+    <input type="hidden" name="p18_b03_student" />
+    <input type="hidden" name="p18_b03_correct" />
+    <input type="hidden" name="p18_b03_result" />
+    <input type="hidden" name="p18_b04_student" />
+    <input type="hidden" name="p18_b04_correct" />
+    <input type="hidden" name="p18_b04_result" />
+    <input type="hidden" name="p18_b05_student" />
+    <input type="hidden" name="p18_b05_correct" />
+    <input type="hidden" name="p18_b05_result" />
+    <input type="hidden" name="p18_b06_student" />
+    <input type="hidden" name="p18_b06_correct" />
+    <input type="hidden" name="p18_b06_result" />
+    <input type="hidden" name="p18_b07_student" />
+    <input type="hidden" name="p18_b07_correct" />
+    <input type="hidden" name="p18_b07_result" />
+    <input type="hidden" name="p18_b08_student" />
+    <input type="hidden" name="p18_b08_correct" />
+    <input type="hidden" name="p18_b08_result" />
+    <input type="hidden" name="p18_b09_student" />
+    <input type="hidden" name="p18_b09_correct" />
+    <input type="hidden" name="p18_b09_result" />
+    <input type="hidden" name="p18_b10_student" />
+    <input type="hidden" name="p18_b10_correct" />
+    <input type="hidden" name="p18_b10_result" />
+    <input type="hidden" name="p19_b01_student" />
+    <input type="hidden" name="p19_b01_correct" />
+    <input type="hidden" name="p19_b01_result" />
+    <input type="hidden" name="p19_b02_student" />
+    <input type="hidden" name="p19_b02_correct" />
+    <input type="hidden" name="p19_b02_result" />
+    <input type="hidden" name="p19_b03_student" />
+    <input type="hidden" name="p19_b03_correct" />
+    <input type="hidden" name="p19_b03_result" />
+    <input type="hidden" name="p19_b04_student" />
+    <input type="hidden" name="p19_b04_correct" />
+    <input type="hidden" name="p19_b04_result" />
+    <input type="hidden" name="p19_b05_student" />
+    <input type="hidden" name="p19_b05_correct" />
+    <input type="hidden" name="p19_b05_result" />
+    <input type="hidden" name="p19_b06_student" />
+    <input type="hidden" name="p19_b06_correct" />
+    <input type="hidden" name="p19_b06_result" />
+    <input type="hidden" name="p19_b07_student" />
+    <input type="hidden" name="p19_b07_correct" />
+    <input type="hidden" name="p19_b07_result" />
+    <input type="hidden" name="p19_b08_student" />
+    <input type="hidden" name="p19_b08_correct" />
+    <input type="hidden" name="p19_b08_result" />
+    <input type="hidden" name="p19_b09_student" />
+    <input type="hidden" name="p19_b09_correct" />
+    <input type="hidden" name="p19_b09_result" />
+    <input type="hidden" name="p19_b10_student" />
+    <input type="hidden" name="p19_b10_correct" />
+    <input type="hidden" name="p19_b10_result" />
+    <input type="hidden" name="p20_b01_student" />
+    <input type="hidden" name="p20_b01_correct" />
+    <input type="hidden" name="p20_b01_result" />
+    <input type="hidden" name="p20_b02_student" />
+    <input type="hidden" name="p20_b02_correct" />
+    <input type="hidden" name="p20_b02_result" />
+    <input type="hidden" name="p20_b03_student" />
+    <input type="hidden" name="p20_b03_correct" />
+    <input type="hidden" name="p20_b03_result" />
+    <input type="hidden" name="p20_b04_student" />
+    <input type="hidden" name="p20_b04_correct" />
+    <input type="hidden" name="p20_b04_result" />
+    <input type="hidden" name="p20_b05_student" />
+    <input type="hidden" name="p20_b05_correct" />
+    <input type="hidden" name="p20_b05_result" />
+    <input type="hidden" name="p20_b06_student" />
+    <input type="hidden" name="p20_b06_correct" />
+    <input type="hidden" name="p20_b06_result" />
+    <input type="hidden" name="p20_b07_student" />
+    <input type="hidden" name="p20_b07_correct" />
+    <input type="hidden" name="p20_b07_result" />
+    <input type="hidden" name="p20_b08_student" />
+    <input type="hidden" name="p20_b08_correct" />
+    <input type="hidden" name="p20_b08_result" />
+    <input type="hidden" name="p20_b09_student" />
+    <input type="hidden" name="p20_b09_correct" />
+    <input type="hidden" name="p20_b09_result" />
+    <input type="hidden" name="p20_b10_student" />
+    <input type="hidden" name="p20_b10_correct" />
+    <input type="hidden" name="p20_b10_result" />
+    <input type="hidden" name="percent_hidden" />
+  </form>
+
+  <div class="overlay" id="overlay">
+    <div class="overlayCard">
+      <p class="overlayTitle" id="ovTitle">Message</p>
+      <p class="overlayMsg" id="ovMsg">...</p>
+      <div class="overlayBtns" id="ovBtns">
+        <button id="ovNo">No</button>
+        <button id="ovYes" class="primary">Yes</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  var LS_KEY = "sea_sender_bus_20x10_phonics_v6_clean";
+
+  var pages = [{"page": 1, "sentences": [{"text": "Peter pressed his forehead to the window when the bus rolled past the ______; he could see the swings and the slide.", "blankKey": "p01_b01"}, {"text": "The driver pulled close to the ______ so everyone could get off safely.", "blankKey": "p01_b02"}, {"text": "Luna watched the bus slow at the ______ where the crosswalk lines were painted bright white.", "blankKey": "p01_b03"}, {"text": "Peter smiled when he spotted a front ______ with a small dog racing along the fence.", "blankKey": "p01_b04"}, {"text": "Luna counted the seconds after lightning during the ______ and listened for thunder.", "blankKey": "p01_b05"}, {"text": "Luna liked a ______ ride because it feels calm and quick, not tiring.", "blankKey": "p01_b06"}, {"text": "Luna traced the map and said the bus was heading ______ toward the big bridge.", "blankKey": "p01_b07"}, {"text": "The driver announced a stop near the ______ where boats were tied to the dock.", "blankKey": "p01_b08"}, {"text": "The driver smiled when a ______ landed on the mirror for a quick rest.", "blankKey": "p01_b09"}, {"text": "Luna wanted to be ______ in line so she could choose a window seat.", "blankKey": "p01_b10"}], "tokens": ["park", "curb", "corner", "yard", "storm", "short", "north", "port", "bird", "first"]}, {"page": 2, "sentences": [{"text": "The driver called out the ______ stop and reminded everyone to watch the step.", "blankKey": "p02_b01"}, {"text": "Luna saw workers sweeping ______ into a pile beside the cones.", "blankKey": "p02_b02"}, {"text": "Peter held the seat as the bus made a gentle ______ around the bend by the school.", "blankKey": "p02_b03"}, {"text": "The driver warned, “That metal edge is hot and could ______, so keep hands back.”.", "blankKey": "p02_b04"}, {"text": "Luna said, “If you ______, tell an adult right away,” and Peter nodded.", "blankKey": "p02_b05"}, {"text": "Luna said they could visit the school ______ for a bandage after the ride.", "blankKey": "p02_b06"}, {"text": "A loose bolt rattled under one ______, so the driver marked it to stay empty.", "blankKey": "p02_b07"}, {"text": "Peter looked down at the ______ so he would not miss a step.", "blankKey": "p02_b08"}, {"text": "Luna showed ______ by offering her seat to an older rider with heavy bags.", "blankKey": "p02_b09"}, {"text": "Luna asked Peter to ______ the map so she could double-check the stops.", "blankKey": "p02_b10"}], "tokens": ["third", "dirt", "turn", "burn", "hurt", "nurse", "chair", "stair", "care", "share"]}, {"page": 3, "sentences": [{"text": "Luna slid the ______ back into the lunch bag so nothing would fall.", "blankKey": "p03_b01"}, {"text": "Luna packed a small ______ for the walk home in case it got dark early.", "blankKey": "p03_b02"}, {"text": "Luna spotted a bright ______ that said “Stop” and reminded Peter to wait.", "blankKey": "p03_b03"}, {"text": "Luna pointed at the ______ and said the waves looked like crinkly paper.", "blankKey": "p03_b04"}, {"text": "Luna pointed at a ______ with tractors and long rows of crops outside the city.", "blankKey": "p03_b05"}, {"text": "The bus rolled past a ______, and Luna spotted animals in the field beside it.", "blankKey": "p03_b06"}, {"text": "Luna guessed the ______ would be warm and buttery, and her stomach rumbled.", "blankKey": "p03_b07"}, {"text": "Peter watched a ______ of cows cross the lane while the driver waited patiently.", "blankKey": "p03_b08"}, {"text": "The driver switched on the cabin lights because it was getting ______ outside.", "blankKey": "p03_b09"}, {"text": "Luna whispered, “Was that a ______?” and everyone went quiet for a second.", "blankKey": "p03_b10"}], "tokens": ["fork", "torch", "board", "shore", "farm", "barn", "corn", "herd", "dark", "spark"]}, {"page": 4, "sentences": [{"text": "Luna warned, “Those scissors are ______,” and zipped the pencil case closed.", "blankKey": "p04_b01"}, {"text": "After checking the map, Luna felt brave enough to ______ the trip without worrying.", "blankKey": "p04_b02"}, {"text": "Peter touched the ______ gently and said it felt cool and soft.", "blankKey": "p04_b03"}, {"text": "Peter talked about the new school ______ and the goals for reading group.", "blankKey": "p04_b04"}, {"text": "The driver asked a ______ about detour signs, and got clear directions.", "blankKey": "p04_b05"}, {"text": "Luna pointed at the ______ and whispered, “That’s like a tiny chair for birds.”.", "blankKey": "p04_b06"}, {"text": "Peter pressed his forehead to the window when the bus rolled past the ______; he could see the swings and the slide.", "blankKey": "p04_b07"}, {"text": "The driver pulled close to the ______ so everyone could get off safely.", "blankKey": "p04_b08"}, {"text": "Luna watched the bus slow at the ______ where the crosswalk lines were painted bright white.", "blankKey": "p04_b09"}, {"text": "Peter smiled when he spotted a front ______ with a small dog racing along the fence.", "blankKey": "p04_b10"}], "tokens": ["sharp", "start", "fern", "term", "clerk", "perch", "park", "curb", "corner", "yard"]}, {"page": 5, "sentences": [{"text": "Luna counted the seconds after lightning during the ______ and listened for thunder.", "blankKey": "p05_b01"}, {"text": "Luna liked a ______ ride because it feels calm and quick, not tiring.", "blankKey": "p05_b02"}, {"text": "Luna traced the map and said the bus was heading ______ toward the big bridge.", "blankKey": "p05_b03"}, {"text": "The driver announced a stop near the ______ where boats were tied to the dock.", "blankKey": "p05_b04"}, {"text": "The driver smiled when a ______ landed on the mirror for a quick rest.", "blankKey": "p05_b05"}, {"text": "Luna wanted to be ______ in line so she could choose a window seat.", "blankKey": "p05_b06"}, {"text": "The driver called out the ______ stop and reminded everyone to watch the step.", "blankKey": "p05_b07"}, {"text": "Luna saw workers sweeping ______ into a pile beside the cones.", "blankKey": "p05_b08"}, {"text": "Peter held the seat as the bus made a gentle ______ around the bend by the school.", "blankKey": "p05_b09"}, {"text": "The driver warned, “That metal edge is hot and could ______, so keep hands back.”.", "blankKey": "p05_b10"}], "tokens": ["storm", "short", "north", "port", "bird", "first", "third", "dirt", "turn", "burn"]}, {"page": 6, "sentences": [{"text": "Luna said, “If you ______, tell an adult right away,” and Peter nodded.", "blankKey": "p06_b01"}, {"text": "Luna said they could visit the school ______ for a bandage after the ride.", "blankKey": "p06_b02"}, {"text": "A loose bolt rattled under one ______, so the driver marked it to stay empty.", "blankKey": "p06_b03"}, {"text": "Peter looked down at the ______ so he would not miss a step.", "blankKey": "p06_b04"}, {"text": "Luna showed ______ by offering her seat to an older rider with heavy bags.", "blankKey": "p06_b05"}, {"text": "Luna asked Peter to ______ the map so she could double-check the stops.", "blankKey": "p06_b06"}, {"text": "Luna slid the ______ back into the lunch bag so nothing would fall.", "blankKey": "p06_b07"}, {"text": "Luna packed a small ______ for the walk home in case it got dark early.", "blankKey": "p06_b08"}, {"text": "Luna spotted a bright ______ that said “Stop” and reminded Peter to wait.", "blankKey": "p06_b09"}, {"text": "Luna pointed at the ______ and said the waves looked like crinkly paper.", "blankKey": "p06_b10"}], "tokens": ["hurt", "nurse", "chair", "stair", "care", "share", "fork", "torch", "board", "shore"]}, {"page": 7, "sentences": [{"text": "Luna pointed at a ______ with tractors and long rows of crops outside the city.", "blankKey": "p07_b01"}, {"text": "The bus rolled past a ______, and Luna spotted animals in the field beside it.", "blankKey": "p07_b02"}, {"text": "Luna guessed the ______ would be warm and buttery, and her stomach rumbled.", "blankKey": "p07_b03"}, {"text": "Peter watched a ______ of cows cross the lane while the driver waited patiently.", "blankKey": "p07_b04"}, {"text": "The driver switched on the cabin lights because it was getting ______ outside.", "blankKey": "p07_b05"}, {"text": "Luna whispered, “Was that a ______?” and everyone went quiet for a second.", "blankKey": "p07_b06"}, {"text": "Luna warned, “Those scissors are ______,” and zipped the pencil case closed.", "blankKey": "p07_b07"}, {"text": "After checking the map, Luna felt brave enough to ______ the trip without worrying.", "blankKey": "p07_b08"}, {"text": "Peter touched the ______ gently and said it felt cool and soft.", "blankKey": "p07_b09"}, {"text": "Peter talked about the new school ______ and the goals for reading group.", "blankKey": "p07_b10"}], "tokens": ["farm", "barn", "corn", "herd", "dark", "spark", "sharp", "start", "fern", "term"]}, {"page": 8, "sentences": [{"text": "The driver asked a ______ about detour signs, and got clear directions.", "blankKey": "p08_b01"}, {"text": "Luna pointed at the ______ and whispered, “That’s like a tiny chair for birds.”.", "blankKey": "p08_b02"}, {"text": "Peter pressed his forehead to the window when the bus rolled past the ______; he could see the swings and the slide.", "blankKey": "p08_b03"}, {"text": "The driver pulled close to the ______ so everyone could get off safely.", "blankKey": "p08_b04"}, {"text": "Luna watched the bus slow at the ______ where the crosswalk lines were painted bright white.", "blankKey": "p08_b05"}, {"text": "Peter smiled when he spotted a front ______ with a small dog racing along the fence.", "blankKey": "p08_b06"}, {"text": "Luna counted the seconds after lightning during the ______ and listened for thunder.", "blankKey": "p08_b07"}, {"text": "Luna liked a ______ ride because it feels calm and quick, not tiring.", "blankKey": "p08_b08"}, {"text": "Luna traced the map and said the bus was heading ______ toward the big bridge.", "blankKey": "p08_b09"}, {"text": "The driver announced a stop near the ______ where boats were tied to the dock.", "blankKey": "p08_b10"}], "tokens": ["clerk", "perch", "park", "curb", "corner", "yard", "storm", "short", "north", "port"]}, {"page": 9, "sentences": [{"text": "The driver smiled when a ______ landed on the mirror for a quick rest.", "blankKey": "p09_b01"}, {"text": "Luna wanted to be ______ in line so she could choose a window seat.", "blankKey": "p09_b02"}, {"text": "The driver called out the ______ stop and reminded everyone to watch the step.", "blankKey": "p09_b03"}, {"text": "Luna saw workers sweeping ______ into a pile beside the cones.", "blankKey": "p09_b04"}, {"text": "Peter held the seat as the bus made a gentle ______ around the bend by the school.", "blankKey": "p09_b05"}, {"text": "The driver warned, “That metal edge is hot and could ______, so keep hands back.”.", "blankKey": "p09_b06"}, {"text": "Luna said, “If you ______, tell an adult right away,” and Peter nodded.", "blankKey": "p09_b07"}, {"text": "Luna said they could visit the school ______ for a bandage after the ride.", "blankKey": "p09_b08"}, {"text": "A loose bolt rattled under one ______, so the driver marked it to stay empty.", "blankKey": "p09_b09"}, {"text": "Peter looked down at the ______ so he would not miss a step.", "blankKey": "p09_b10"}], "tokens": ["bird", "first", "third", "dirt", "turn", "burn", "hurt", "nurse", "chair", "stair"]}, {"page": 10, "sentences": [{"text": "Luna showed ______ by offering her seat to an older rider with heavy bags.", "blankKey": "p10_b01"}, {"text": "Luna asked Peter to ______ the map so she could double-check the stops.", "blankKey": "p10_b02"}, {"text": "Luna slid the ______ back into the lunch bag so nothing would fall.", "blankKey": "p10_b03"}, {"text": "Luna packed a small ______ for the walk home in case it got dark early.", "blankKey": "p10_b04"}, {"text": "Luna spotted a bright ______ that said “Stop” and reminded Peter to wait.", "blankKey": "p10_b05"}, {"text": "Luna pointed at the ______ and said the waves looked like crinkly paper.", "blankKey": "p10_b06"}, {"text": "Luna pointed at a ______ with tractors and long rows of crops outside the city.", "blankKey": "p10_b07"}, {"text": "The bus rolled past a ______, and Luna spotted animals in the field beside it.", "blankKey": "p10_b08"}, {"text": "Luna guessed the ______ would be warm and buttery, and her stomach rumbled.", "blankKey": "p10_b09"}, {"text": "Peter watched a ______ of cows cross the lane while the driver waited patiently.", "blankKey": "p10_b10"}], "tokens": ["care", "share", "fork", "torch", "board", "shore", "farm", "barn", "corn", "herd"]}, {"page": 11, "sentences": [{"text": "The driver switched on the cabin lights because it was getting ______ outside.", "blankKey": "p11_b01"}, {"text": "Luna whispered, “Was that a ______?” and everyone went quiet for a second.", "blankKey": "p11_b02"}, {"text": "Luna warned, “Those scissors are ______,” and zipped the pencil case closed.", "blankKey": "p11_b03"}, {"text": "After checking the map, Luna felt brave enough to ______ the trip without worrying.", "blankKey": "p11_b04"}, {"text": "Peter touched the ______ gently and said it felt cool and soft.", "blankKey": "p11_b05"}, {"text": "Peter talked about the new school ______ and the goals for reading group.", "blankKey": "p11_b06"}, {"text": "The driver asked a ______ about detour signs, and got clear directions.", "blankKey": "p11_b07"}, {"text": "Luna pointed at the ______ and whispered, “That’s like a tiny chair for birds.”.", "blankKey": "p11_b08"}, {"text": "Peter pressed his forehead to the window when the bus rolled past the ______; he could see the swings and the slide.", "blankKey": "p11_b09"}, {"text": "The driver pulled close to the ______ so everyone could get off safely.", "blankKey": "p11_b10"}], "tokens": ["dark", "spark", "sharp", "start", "fern", "term", "clerk", "perch", "park", "curb"]}, {"page": 12, "sentences": [{"text": "Luna watched the bus slow at the ______ where the crosswalk lines were painted bright white.", "blankKey": "p12_b01"}, {"text": "Peter smiled when he spotted a front ______ with a small dog racing along the fence.", "blankKey": "p12_b02"}, {"text": "Luna counted the seconds after lightning during the ______ and listened for thunder.", "blankKey": "p12_b03"}, {"text": "Luna liked a ______ ride because it feels calm and quick, not tiring.", "blankKey": "p12_b04"}, {"text": "Luna traced the map and said the bus was heading ______ toward the big bridge.", "blankKey": "p12_b05"}, {"text": "The driver announced a stop near the ______ where boats were tied to the dock.", "blankKey": "p12_b06"}, {"text": "The driver smiled when a ______ landed on the mirror for a quick rest.", "blankKey": "p12_b07"}, {"text": "Luna wanted to be ______ in line so she could choose a window seat.", "blankKey": "p12_b08"}, {"text": "The driver called out the ______ stop and reminded everyone to watch the step.", "blankKey": "p12_b09"}, {"text": "Luna saw workers sweeping ______ into a pile beside the cones.", "blankKey": "p12_b10"}], "tokens": ["corner", "yard", "storm", "short", "north", "port", "bird", "first", "third", "dirt"]}, {"page": 13, "sentences": [{"text": "Peter held the seat as the bus made a gentle ______ around the bend by the school.", "blankKey": "p13_b01"}, {"text": "The driver warned, “That metal edge is hot and could ______, so keep hands back.”.", "blankKey": "p13_b02"}, {"text": "Luna said, “If you ______, tell an adult right away,” and Peter nodded.", "blankKey": "p13_b03"}, {"text": "Luna said they could visit the school ______ for a bandage after the ride.", "blankKey": "p13_b04"}, {"text": "A loose bolt rattled under one ______, so the driver marked it to stay empty.", "blankKey": "p13_b05"}, {"text": "Peter looked down at the ______ so he would not miss a step.", "blankKey": "p13_b06"}, {"text": "Luna showed ______ by offering her seat to an older rider with heavy bags.", "blankKey": "p13_b07"}, {"text": "Luna asked Peter to ______ the map so she could double-check the stops.", "blankKey": "p13_b08"}, {"text": "Luna slid the ______ back into the lunch bag so nothing would fall.", "blankKey": "p13_b09"}, {"text": "Luna packed a small ______ for the walk home in case it got dark early.", "blankKey": "p13_b10"}], "tokens": ["turn", "burn", "hurt", "nurse", "chair", "stair", "care", "share", "fork", "torch"]}, {"page": 14, "sentences": [{"text": "Luna spotted a bright ______ that said “Stop” and reminded Peter to wait.", "blankKey": "p14_b01"}, {"text": "Luna pointed at the ______ and said the waves looked like crinkly paper.", "blankKey": "p14_b02"}, {"text": "Luna pointed at a ______ with tractors and long rows of crops outside the city.", "blankKey": "p14_b03"}, {"text": "The bus rolled past a ______, and Luna spotted animals in the field beside it.", "blankKey": "p14_b04"}, {"text": "Luna guessed the ______ would be warm and buttery, and her stomach rumbled.", "blankKey": "p14_b05"}, {"text": "Peter watched a ______ of cows cross the lane while the driver waited patiently.", "blankKey": "p14_b06"}, {"text": "The driver switched on the cabin lights because it was getting ______ outside.", "blankKey": "p14_b07"}, {"text": "Luna whispered, “Was that a ______?” and everyone went quiet for a second.", "blankKey": "p14_b08"}, {"text": "Luna warned, “Those scissors are ______,” and zipped the pencil case closed.", "blankKey": "p14_b09"}, {"text": "After checking the map, Luna felt brave enough to ______ the trip without worrying.", "blankKey": "p14_b10"}], "tokens": ["board", "shore", "farm", "barn", "corn", "herd", "dark", "spark", "sharp", "start"]}, {"page": 15, "sentences": [{"text": "Peter touched the ______ gently and said it felt cool and soft.", "blankKey": "p15_b01"}, {"text": "Peter talked about the new school ______ and the goals for reading group.", "blankKey": "p15_b02"}, {"text": "The driver asked a ______ about detour signs, and got clear directions.", "blankKey": "p15_b03"}, {"text": "Luna pointed at the ______ and whispered, “That’s like a tiny chair for birds.”.", "blankKey": "p15_b04"}, {"text": "Peter pressed his forehead to the window when the bus rolled past the ______; he could see the swings and the slide.", "blankKey": "p15_b05"}, {"text": "The driver pulled close to the ______ so everyone could get off safely.", "blankKey": "p15_b06"}, {"text": "Luna watched the bus slow at the ______ where the crosswalk lines were painted bright white.", "blankKey": "p15_b07"}, {"text": "Peter smiled when he spotted a front ______ with a small dog racing along the fence.", "blankKey": "p15_b08"}, {"text": "Luna counted the seconds after lightning during the ______ and listened for thunder.", "blankKey": "p15_b09"}, {"text": "Luna liked a ______ ride because it feels calm and quick, not tiring.", "blankKey": "p15_b10"}], "tokens": ["fern", "term", "clerk", "perch", "park", "curb", "corner", "yard", "storm", "short"]}, {"page": 16, "sentences": [{"text": "Luna traced the map and said the bus was heading ______ toward the big bridge.", "blankKey": "p16_b01"}, {"text": "The driver announced a stop near the ______ where boats were tied to the dock.", "blankKey": "p16_b02"}, {"text": "The driver smiled when a ______ landed on the mirror for a quick rest.", "blankKey": "p16_b03"}, {"text": "Luna wanted to be ______ in line so she could choose a window seat.", "blankKey": "p16_b04"}, {"text": "The driver called out the ______ stop and reminded everyone to watch the step.", "blankKey": "p16_b05"}, {"text": "Luna saw workers sweeping ______ into a pile beside the cones.", "blankKey": "p16_b06"}, {"text": "Peter held the seat as the bus made a gentle ______ around the bend by the school.", "blankKey": "p16_b07"}, {"text": "The driver warned, “That metal edge is hot and could ______, so keep hands back.”.", "blankKey": "p16_b08"}, {"text": "Luna said, “If you ______, tell an adult right away,” and Peter nodded.", "blankKey": "p16_b09"}, {"text": "Luna said they could visit the school ______ for a bandage after the ride.", "blankKey": "p16_b10"}], "tokens": ["north", "port", "bird", "first", "third", "dirt", "turn", "burn", "hurt", "nurse"]}, {"page": 17, "sentences": [{"text": "A loose bolt rattled under one ______, so the driver marked it to stay empty.", "blankKey": "p17_b01"}, {"text": "Peter looked down at the ______ so he would not miss a step.", "blankKey": "p17_b02"}, {"text": "Luna showed ______ by offering her seat to an older rider with heavy bags.", "blankKey": "p17_b03"}, {"text": "Luna asked Peter to ______ the map so she could double-check the stops.", "blankKey": "p17_b04"}, {"text": "Luna slid the ______ back into the lunch bag so nothing would fall.", "blankKey": "p17_b05"}, {"text": "Luna packed a small ______ for the walk home in case it got dark early.", "blankKey": "p17_b06"}, {"text": "Luna spotted a bright ______ that said “Stop” and reminded Peter to wait.", "blankKey": "p17_b07"}, {"text": "Luna pointed at the ______ and said the waves looked like crinkly paper.", "blankKey": "p17_b08"}, {"text": "Luna pointed at a ______ with tractors and long rows of crops outside the city.", "blankKey": "p17_b09"}, {"text": "The bus rolled past a ______, and Luna spotted animals in the field beside it.", "blankKey": "p17_b10"}], "tokens": ["chair", "stair", "care", "share", "fork", "torch", "board", "shore", "farm", "barn"]}, {"page": 18, "sentences": [{"text": "Luna guessed the ______ would be warm and buttery, and her stomach rumbled.", "blankKey": "p18_b01"}, {"text": "Peter watched a ______ of cows cross the lane while the driver waited patiently.", "blankKey": "p18_b02"}, {"text": "The driver switched on the cabin lights because it was getting ______ outside.", "blankKey": "p18_b03"}, {"text": "Luna whispered, “Was that a ______?” and everyone went quiet for a second.", "blankKey": "p18_b04"}, {"text": "Luna warned, “Those scissors are ______,” and zipped the pencil case closed.", "blankKey": "p18_b05"}, {"text": "After checking the map, Luna felt brave enough to ______ the trip without worrying.", "blankKey": "p18_b06"}, {"text": "Peter touched the ______ gently and said it felt cool and soft.", "blankKey": "p18_b07"}, {"text": "Peter talked about the new school ______ and the goals for reading group.", "blankKey": "p18_b08"}, {"text": "The driver asked a ______ about detour signs, and got clear directions.", "blankKey": "p18_b09"}, {"text": "Luna pointed at the ______ and whispered, “That’s like a tiny chair for birds.”.", "blankKey": "p18_b10"}], "tokens": ["corn", "herd", "dark", "spark", "sharp", "start", "fern", "term", "clerk", "perch"]}, {"page": 19, "sentences": [{"text": "Peter pressed his forehead to the window when the bus rolled past the ______; he could see the swings and the slide.", "blankKey": "p19_b01"}, {"text": "The driver pulled close to the ______ so everyone could get off safely.", "blankKey": "p19_b02"}, {"text": "Luna watched the bus slow at the ______ where the crosswalk lines were painted bright white.", "blankKey": "p19_b03"}, {"text": "Peter smiled when he spotted a front ______ with a small dog racing along the fence.", "blankKey": "p19_b04"}, {"text": "Luna counted the seconds after lightning during the ______ and listened for thunder.", "blankKey": "p19_b05"}, {"text": "Luna liked a ______ ride because it feels calm and quick, not tiring.", "blankKey": "p19_b06"}, {"text": "Luna traced the map and said the bus was heading ______ toward the big bridge.", "blankKey": "p19_b07"}, {"text": "The driver announced a stop near the ______ where boats were tied to the dock.", "blankKey": "p19_b08"}, {"text": "The driver smiled when a ______ landed on the mirror for a quick rest.", "blankKey": "p19_b09"}, {"text": "Luna wanted to be ______ in line so she could choose a window seat.", "blankKey": "p19_b10"}], "tokens": ["park", "curb", "corner", "yard", "storm", "short", "north", "port", "bird", "first"]}, {"page": 20, "sentences": [{"text": "The driver called out the ______ stop and reminded everyone to watch the step.", "blankKey": "p20_b01"}, {"text": "Luna saw workers sweeping ______ into a pile beside the cones.", "blankKey": "p20_b02"}, {"text": "Peter held the seat as the bus made a gentle ______ around the bend by the school.", "blankKey": "p20_b03"}, {"text": "The driver warned, “That metal edge is hot and could ______, so keep hands back.”.", "blankKey": "p20_b04"}, {"text": "Luna said, “If you ______, tell an adult right away,” and Peter nodded.", "blankKey": "p20_b05"}, {"text": "Luna said they could visit the school ______ for a bandage after the ride.", "blankKey": "p20_b06"}, {"text": "A loose bolt rattled under one ______, so the driver marked it to stay empty.", "blankKey": "p20_b07"}, {"text": "Peter looked down at the ______ so he would not miss a step.", "blankKey": "p20_b08"}, {"text": "Luna showed ______ by offering her seat to an older rider with heavy bags.", "blankKey": "p20_b09"}, {"text": "Luna asked Peter to ______ the map so she could double-check the stops.", "blankKey": "p20_b10"}], "tokens": ["third", "dirt", "turn", "burn", "hurt", "nurse", "chair", "stair", "care", "share"]}];
+
+  // --- Dropdown Cloze helpers (4 options: 1 correct + 3 random) ---
+  var correctByBlankKey = {};
+  var allAnswerWords = [];
+  (function buildAnswerMaps(){
+    try{
+      var set = {};
+      for(var p=0;p<pages.length;p++){
+        var pg = pages[p];
+        for(var i=0;i<pg.sentences.length;i++){
+          var bk = pg.sentences[i].blankKey;
+          var ans = (pg.tokens && pg.tokens[i]) ? String(pg.tokens[i]) : "";
+          correctByBlankKey[bk] = ans;
+          if(ans && !set[ans]){ set[ans]=true; allAnswerWords.push(ans); }
+        }
+      }
+    } catch(e){}
+  })();
+
+  function emojiForWord(w){
+    w = String(w||"").toLowerCase().trim();
+    // quick, kid-friendly mapping for common bus/travel words; fallback is a neutral emoji.
+    var map = {
+      "bus":"🚌","driver":"🧑‍✈️","door":"🚪","doors":"🚪","seat":"💺","window":"🪟","stop":"🛑","ticket":"🎫","fare":"💳",
+      "map":"🗺️","route":"🛣️","street":"🛣️","road":"🛣️","corner":"📍","curb":"🧱","sign":"🪧","phone":"📱",
+      "time":"⏰","clock":"🕒","late":"⏰","line":"📏","queue":"👥","crowd":"👥","people":"👥",
+      "rain":"🌧️","storm":"🌩️","wind":"💨","snow":"❄️",
+      "park":"🏞️","yard":"🏫","school":"🏫","library":"📚","book":"📘",
+      "bridge":"🌉","river":"🏞️","lake":"🏞️",
+      "help":"🤝","safe":"🛟","care":"❤️","share":"🤲"
+    };
+    if(map[w]) return map[w];
+    if(w.includes("bus")) return "🚌";
+    if(w.includes("stop")) return "🛑";
+    if(w.includes("map") || w.includes("route")) return "🗺️";
+    if(w.includes("ticket")) return "🎫";
+    if(w.includes("rain") || w.includes("storm")) return "🌧️";
+    if(w.includes("time") || w.includes("clock")) return "⏰";
+    return "🔤";
+  }
+
+  function getOptionsForBlank(blankKey){
+    if(!state.blankOptions) state.blankOptions = {};
+    if(state.blankOptions[blankKey] && Array.isArray(state.blankOptions[blankKey]) && state.blankOptions[blankKey].length===4){
+      return state.blankOptions[blankKey];
+    }
+    var correct = correctByBlankKey[blankKey] || "";
+    var opts = [];
+    if(correct) opts.push(correct);
+    // pick 3 distractors from the global answer pool
+    var tries = 0;
+    while(opts.length < 4 && tries < 200){
+      tries++;
+      var cand = allAnswerWords[Math.floor(Math.random()*allAnswerWords.length)] || "";
+      if(!cand) continue;
+      cand = String(cand);
+      if(opts.indexOf(cand) >= 0) continue;
+      opts.push(cand);
+    }
+    // if pool is tiny, pad with generic alternatives
+    while(opts.length < 4) opts.push("____");
+    // shuffle
+    for(var i=opts.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=opts[i]; opts[i]=opts[j]; opts[j]=t;
+    }
+    state.blankOptions[blankKey] = opts;
+    return opts;
+  }
+  // --- end dropdown helpers ---
+
+
+  var correct = {"p01_b01": "park", "p01_b02": "curb", "p01_b03": "corner", "p01_b04": "yard", "p01_b05": "storm", "p01_b06": "short", "p01_b07": "north", "p01_b08": "port", "p01_b09": "bird", "p01_b10": "first", "p02_b01": "third", "p02_b02": "dirt", "p02_b03": "turn", "p02_b04": "burn", "p02_b05": "hurt", "p02_b06": "nurse", "p02_b07": "chair", "p02_b08": "stair", "p02_b09": "care", "p02_b10": "share", "p03_b01": "fork", "p03_b02": "torch", "p03_b03": "board", "p03_b04": "shore", "p03_b05": "farm", "p03_b06": "barn", "p03_b07": "corn", "p03_b08": "herd", "p03_b09": "dark", "p03_b10": "spark", "p04_b01": "sharp", "p04_b02": "start", "p04_b03": "fern", "p04_b04": "term", "p04_b05": "clerk", "p04_b06": "perch", "p04_b07": "park", "p04_b08": "curb", "p04_b09": "corner", "p04_b10": "yard", "p05_b01": "storm", "p05_b02": "short", "p05_b03": "north", "p05_b04": "port", "p05_b05": "bird", "p05_b06": "first", "p05_b07": "third", "p05_b08": "dirt", "p05_b09": "turn", "p05_b10": "burn", "p06_b01": "hurt", "p06_b02": "nurse", "p06_b03": "chair", "p06_b04": "stair", "p06_b05": "care", "p06_b06": "share", "p06_b07": "fork", "p06_b08": "torch", "p06_b09": "board", "p06_b10": "shore", "p07_b01": "farm", "p07_b02": "barn", "p07_b03": "corn", "p07_b04": "herd", "p07_b05": "dark", "p07_b06": "spark", "p07_b07": "sharp", "p07_b08": "start", "p07_b09": "fern", "p07_b10": "term", "p08_b01": "clerk", "p08_b02": "perch", "p08_b03": "park", "p08_b04": "curb", "p08_b05": "corner", "p08_b06": "yard", "p08_b07": "storm", "p08_b08": "short", "p08_b09": "north", "p08_b10": "port", "p09_b01": "bird", "p09_b02": "first", "p09_b03": "third", "p09_b04": "dirt", "p09_b05": "turn", "p09_b06": "burn", "p09_b07": "hurt", "p09_b08": "nurse", "p09_b09": "chair", "p09_b10": "stair", "p10_b01": "care", "p10_b02": "share", "p10_b03": "fork", "p10_b04": "torch", "p10_b05": "board", "p10_b06": "shore", "p10_b07": "farm", "p10_b08": "barn", "p10_b09": "corn", "p10_b10": "herd", "p11_b01": "dark", "p11_b02": "spark", "p11_b03": "sharp", "p11_b04": "start", "p11_b05": "fern", "p11_b06": "term", "p11_b07": "clerk", "p11_b08": "perch", "p11_b09": "park", "p11_b10": "curb", "p12_b01": "corner", "p12_b02": "yard", "p12_b03": "storm", "p12_b04": "short", "p12_b05": "north", "p12_b06": "port", "p12_b07": "bird", "p12_b08": "first", "p12_b09": "third", "p12_b10": "dirt", "p13_b01": "turn", "p13_b02": "burn", "p13_b03": "hurt", "p13_b04": "nurse", "p13_b05": "chair", "p13_b06": "stair", "p13_b07": "care", "p13_b08": "share", "p13_b09": "fork", "p13_b10": "torch", "p14_b01": "board", "p14_b02": "shore", "p14_b03": "farm", "p14_b04": "barn", "p14_b05": "corn", "p14_b06": "herd", "p14_b07": "dark", "p14_b08": "spark", "p14_b09": "sharp", "p14_b10": "start", "p15_b01": "fern", "p15_b02": "term", "p15_b03": "clerk", "p15_b04": "perch", "p15_b05": "park", "p15_b06": "curb", "p15_b07": "corner", "p15_b08": "yard", "p15_b09": "storm", "p15_b10": "short", "p16_b01": "north", "p16_b02": "port", "p16_b03": "bird", "p16_b04": "first", "p16_b05": "third", "p16_b06": "dirt", "p16_b07": "turn", "p16_b08": "burn", "p16_b09": "hurt", "p16_b10": "nurse", "p17_b01": "chair", "p17_b02": "stair", "p17_b03": "care", "p17_b04": "share", "p17_b05": "fork", "p17_b06": "torch", "p17_b07": "board", "p17_b08": "shore", "p17_b09": "farm", "p17_b10": "barn", "p18_b01": "corn", "p18_b02": "herd", "p18_b03": "dark", "p18_b04": "spark", "p18_b05": "sharp", "p18_b06": "start", "p18_b07": "fern", "p18_b08": "term", "p18_b09": "clerk", "p18_b10": "perch", "p19_b01": "park", "p19_b02": "curb", "p19_b03": "corner", "p19_b04": "yard", "p19_b05": "storm", "p19_b06": "short", "p19_b07": "north", "p19_b08": "port", "p19_b09": "bird", "p19_b10": "first", "p20_b01": "third", "p20_b02": "dirt", "p20_b03": "turn", "p20_b04": "burn", "p20_b05": "hurt", "p20_b06": "nurse", "p20_b07": "chair", "p20_b08": "stair", "p20_b09": "care", "p20_b10": "share"};
+  var emojiMap = {"park": "🏞️", "curb": "🛑", "corner": "↩️", "yard": "🏡", "storm": "⛈️", "short": "📏", "north": "🧭", "port": "⚓", "bird": "🐦", "first": "1️⃣", "third": "3️⃣", "dirt": "🟤", "turn": "↩️", "burn": "🔥", "hurt": "🩹", "nurse": "🩺", "chair": "🪑", "stair": "🪜", "care": "❤️", "share": "🤝", "fork": "🍴", "torch": "🔦", "board": "🪧", "shore": "🏖️", "farm": "🚜", "barn": "🏚️", "corn": "🌽", "herd": "🐄", "dark": "🌙", "spark": "✨", "sharp": "✂️", "start": "▶️", "fern": "🌿", "term": "📚", "clerk": "🏪", "perch": "🌿"};
+
+  var blends = ["shr","spl","spr","str","scr","thr","bl","br","cl","cr","dr","fl","fr","gl","gr","pl","pr","sl","sm","sn","sp","st","sw","tr","tw"];
+  var rctrlParts = ["ar","or","ir","er","ur"];
+
+  var state = {
+    treeName:"",
+    date:"",
+    studentId:"",
+    pageIndex:0,
+    blankFill:{},
+    bankLeft:{},
+    lastDropBlank:""
+  };
+
+  var dragging = { active:false, tokenText:"", lastY:0, scrollEl:null };
+
+  var elTree = document.getElementById("treeName");
+  var elDate = document.getElementById("theDate");
+  var elId = document.getElementById("studentId");
+
+  var elTokenGrid = document.getElementById("tokenGrid");
+  var elBankScroll = document.getElementById("bankScroll");
+  var elTextScroll = document.getElementById("textScroll");
+  var elSentences = document.getElementById("sentences");
+
+  var bankChip = document.getElementById("bankChip");
+  var bankChipTop = document.getElementById("bankChipTop");
+  var pageChip = document.getElementById("pageChip");
+  var pageChipTop = document.getElementById("pageChipTop");
+
+  var btnPrevTop = document.getElementById("btnPrevTop");
+  var btnNextTop = document.getElementById("btnNextTop");
+  var btnNextBottom = document.getElementById("btnNextBottom");
+
+  var btnReset = document.getElementById("btnReset");
+  var btnSubmit = document.getElementById("btnSubmit");
+
+  var overlay = document.getElementById("overlay");
+  var ovTitle = document.getElementById("ovTitle");
+  var ovMsg = document.getElementById("ovMsg");
+  var ovYes = document.getElementById("ovYes");
+  var ovNo = document.getElementById("ovNo");
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+
+  function wrapWordPhonics(word){
+    var w = String(word);
+    var lower = w.toLowerCase();
+    var out = esc(w);
+
+    rctrlParts.forEach(function(p){
+      var re = new RegExp(p, "ig");
+      out = out.replace(re, function(m){ return '<span class="rctrl">' + esc(m) + '</span>'; });
+    });
+
+    for(var i=0;i<blends.length;i++){ 
+      var b = blends[i];
+      if(lower.startsWith(b)){
+        out = out.replace(new RegExp("^" + b, "i"), function(m){ return '<span class="blend">' + esc(m) + '</span>'; });
+        break;
+      }
+    }
+    return out;
+  }
+
+  function wrapTextPhonics(text){ return String(text).replace(/[A-Za-z]+/g, function(m){ return wrapWordPhonics(m); }); }
+
+  function clampPageIndex(){
+    if(typeof state.pageIndex !== "number") state.pageIndex = 0;
+    if(state.pageIndex < 0) state.pageIndex = 0;
+    if(state.pageIndex > pages.length - 1) state.pageIndex = pages.length - 1;
+  }
+
+  function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      var p = JSON.parse(raw);
+      if(p && typeof p === "object"){
+        state.treeName = p.treeName || "";
+        state.date = p.date || "";
+        state.studentId = p.studentId || "";
+        state.pageIndex = (typeof p.pageIndex === "number") ? p.pageIndex : 0;
+        state.blankFill = p.blankFill && typeof p.blankFill === "object" ? p.blankFill : {};
+        state.bankLeft = p.bankLeft && typeof p.bankLeft === "object" ? p.bankLeft : {};
+        state.lastDropBlank = "";
+      }
+    }catch(e){}
+  }
+
+  function ensurePageBank(pg){
+    var key = String(pg.page);
+    if(!state.bankLeft[key]) state.bankLeft[key] = pg.tokens.slice(0);
+  }
+
+  function setHidden(name, value){
+    var v = (value === undefined || value === null) ? "" : String(value);
+    var el = document.querySelector('form[name="sea-sender-bus-20x10-phonics"] input[name="' + name + '"]');
+    if(el) el.value = v;
+  }
+
+  function clearDragOver(){ document.querySelectorAll(".blank.dragover").forEach(function(el){ el.classList.remove("dragover"); }); }
+
+  function onTokenDragStart(ev){
+    var tgt = ev.target.closest ? ev.target.closest("[data-token-text]") : ev.target;
+    var txt = (tgt && tgt.dataset) ? (tgt.dataset.tokenText || "") : "";
+    if(!txt) return;
+    dragging.active = true;
+    dragging.tokenText = txt;
+    dragging.scrollEl = elTextScroll;
+    ev.dataTransfer.setData("text/plain", txt);
+    ev.dataTransfer.effectAllowed = "move";
+    if(tgt.classList) tgt.classList.add("dragging");
+  }
+  function onTokenDragEnd(ev){
+    dragging.active = false;
+    dragging.tokenText = "";
+    dragging.scrollEl = null;
+    clearDragOver();
+    var tgt = ev.target.closest ? ev.target.closest("[data-token-text]") : ev.target;
+    if(tgt && tgt.classList) tgt.classList.remove("dragging");
+  }
+
+  function blankFromTarget(t){
+    if(!t) return null;
+    if(t.classList && t.classList.contains("blank")) return t;
+    return t.closest ? t.closest(".blank") : null;
+  }
+
+  function removeFromAnyBlank(tokenText){ for (var k in state.blankFill){ if(state.blankFill[k] === tokenText) state.blankFill[k] = ""; } }
+
+  function removeFromBank(pageNumber, tokenText){
+    var key = String(pageNumber);
+    var arr = state.bankLeft[key] || [];
+    var idx = arr.indexOf(tokenText);
+    if(idx >= 0) arr.splice(idx, 1);
+    state.bankLeft[key] = arr;
+  }
+
+  function addToBank(pageNumber, tokenText){
+    var key = String(pageNumber);
+    var base = pages[pageNumber-1].tokens;
+    var arr = state.bankLeft[key] || [];
+    if(arr.indexOf(tokenText) !== -1) return;
+
+    var present = {};
+    arr.forEach(function(t){ present[t]=true; });
+    present[tokenText]=true;
+
+    var rebuilt = [];
+    for(var i=0;i<base.length;i++){ if(present[base[i]]) rebuilt.push(base[i]); }
+    state.bankLeft[key] = rebuilt;
+  }
+
+  function placeTokenOnBlank(pageNumber, blankKey, tokenText){
+    var existing = state.blankFill[blankKey] || "";
+    if(existing && existing !== tokenText) addToBank(pageNumber, existing);
+    removeFromAnyBlank(tokenText);
+    removeFromBank(pageNumber, tokenText);
+    state.blankFill[blankKey] = tokenText;
+    state.lastDropBlank = blankKey;
+  }
+
+  function onBlankDragOver(ev){
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "move";
+    var b = blankFromTarget(ev.target);
+    if(!b) return;
+    clearDragOver();
+    b.classList.add("dragover");
+    dragging.lastY = ev.clientY || 0;
+  }
+
+  function onBlankDrop(ev){
+    ev.preventDefault();
+    var tokenText = ev.dataTransfer.getData("text/plain") || "";
+    var b = blankFromTarget(ev.target);
+    if(!tokenText || !b) return;
+    b.classList.remove("dragover");
+    var blankKey = b.getAttribute("data-blank");
+    var pg = pages[state.pageIndex];
+    if(pg.tokens.indexOf(tokenText) === -1) return;
+    placeTokenOnBlank(pg.page, blankKey, tokenText);
+    saveState();
+    render(true);
+  }
+
+  function onBankDragOver(ev){ ev.preventDefault(); ev.dataTransfer.dropEffect = "move"; dragging.lastY = ev.clientY || 0; }
+  function onBankDrop(ev){
+    ev.preventDefault();
+    var tokenText = ev.dataTransfer.getData("text/plain") || "";
+    if(!tokenText) return;
+    var pg = pages[state.pageIndex];
+    if(pg.tokens.indexOf(tokenText) === -1) return;
+    removeFromAnyBlank(tokenText);
+    addToBank(pg.page, tokenText);
+    saveState();
+    render(true);
+  }
+
+  function emojiForWord(w){ return emojiMap[w] || "🚌"; }
+
+  function makeTokenElement(word, isInBlank){
+    var span = document.createElement(isInBlank ? "span" : "div");
+    span.className = isInBlank ? "blankToken" : "token";
+    span.setAttribute("draggable","true");
+    span.dataset.tokenText = word;
+
+    var emo = document.createElement("span");
+    emo.className = "emo";
+    emo.textContent = emojiForWord(word);
+
+    var txt = document.createElement("span");
+    txt.innerHTML = wrapWordPhonics(word);
+
+    span.appendChild(emo);
+    span.appendChild(txt);
+
+    span.addEventListener("dragstart", onTokenDragStart);
+    span.addEventListener("dragend", onTokenDragEnd);
+
+    if(isInBlank){
+      requestAnimationFrame(function(){ span.classList.add("snap"); setTimeout(function(){ span.classList.remove("snap"); }, 220); });
+    }
+    return span;
+  }
+
+  function makeBlankSpan(blankKey, filledWord, shouldFlash){
+    var span = document.createElement("span");
+    span.className = "blank";
+    span.setAttribute("data-blank", blankKey);
+
+    var sel = document.createElement("select");
+    sel.className = "blankSelect";
+    sel.setAttribute("data-blank", blankKey);
+
+    // placeholder
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = "Choose...";
+    sel.appendChild(ph);
+
+    var opts = getOptionsForBlank(blankKey);
+    for(var i=0;i<opts.length;i++){
+      var w = String(opts[i]||"");
+      var opt = document.createElement("option");
+      opt.value = w;
+      opt.textContent = (emojiForWord(w) + " " + w).trim();
+      sel.appendChild(opt);
+    }
+
+    sel.value = filledWord ? String(filledWord) : "";
+
+    sel.addEventListener("change", function(){
+      var v = String(sel.value||"");
+      state.blankFill[blankKey] = v;
+      state.lastDropBlank = blankKey;
+      saveState();
+      render(true);
+    });
+
+    span.appendChild(sel);
+
+    if(shouldFlash){
+      requestAnimationFrame(function(){
+        span.classList.add("justDropped");
+        setTimeout(function(){ span.classList.remove("justDropped"); }, 260);
+      });
+    }
+    return span;
+  }
+
+  function renderTokens(pg){
+    ensurePageBank(pg);
+    var left = state.bankLeft[String(pg.page)] || [];
+    elTokenGrid.innerHTML = "";
+    for(var i=0;i<left.length;i++) elTokenGrid.appendChild(makeTokenElement(left[i], false));
+  }
+
+  function renderSentences(pg){
+    elSentences.innerHTML = "";
+    var flashKey = state.lastDropBlank || "";
+    for(var i=0;i<pg.sentences.length;i++){
+      var item = pg.sentences[i];
+      var box = document.createElement("div");
+      box.className = "sent";
+      var parts = String(item.text).split("______");
+
+      var lead = document.createElement("span");
+      lead.innerHTML = wrapTextPhonics(String(i+1) + ") " + (parts[0] || ""));
+      box.appendChild(lead);
+
+      var filled = state.blankFill[item.blankKey] || "";
+      box.appendChild(makeBlankSpan(item.blankKey, filled, (item.blankKey === flashKey)));
+
+      var tail = document.createElement("span");
+      tail.innerHTML = wrapTextPhonics(parts[1] || "");
+      box.appendChild(tail);
+
+      elSentences.appendChild(box);
+    }
+    state.lastDropBlank = "";
+  }
+
+  function tickAutoScroll(){
+    if(!dragging.active) return;
+    var y = dragging.lastY || 0;
+    var margin = 70;
+    var speed = 10;
+    var el = dragging.scrollEl || elTextScroll;
+    if(!el) return;
+    var r = el.getBoundingClientRect();
+    var topEdge = r.top + margin;
+    var botEdge = r.bottom - margin;
+    if(y < topEdge) el.scrollTop = el.scrollTop - speed;
+    else if(y > botEdge) el.scrollTop = el.scrollTop + speed;
+  }
+
+
+  function renderPageButtons(){
+    var bar = document.getElementById("pageBar");
+    if(!bar) return;
+    bar.innerHTML = "";
+    for(var i=0;i<pages.length;i++){
+      (function(ix){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pageBtn" + (ix === state.pageIndex ? " active" : "");
+        b.textContent = String(ix+1);
+        b.addEventListener("click", function(e){
+          e.preventDefault();
+          state.pageIndex = ix;
+          clampPageIndex();
+          saveState();
+          render(false);
+        });
+        bar.appendChild(b);
+      })(i);
+    }
+  }
+
+  function render(preserveScroll){
+    clampPageIndex();
+    var pg = pages[state.pageIndex];
+
+    elTree.value = state.treeName || "";
+    elDate.value = state.date || "";
+    elId.value = state.studentId || "";
+
+    var pageLabel = "Page " + String(pg.page) + " of " + String(pages.length);
+    renderPageButtons();
+    pageChip.textContent = pageLabel;
+    pageChipTop.textContent = pageLabel;
+
+    var bankLabel = "Page " + String(pg.page) + " tokens";
+    bankChip.textContent = bankLabel;
+    bankChipTop.textContent = bankLabel;
+
+    var st = elTextScroll.scrollTop;
+    renderTokens(pg);
+    renderSentences(pg);
+    elTextScroll.scrollTop = preserveScroll ? st : 0;
+  }
+
+  function goNext(){ state.pageIndex += 1; clampPageIndex(); saveState(); render(false); }
+  function goPrev(){ state.pageIndex -= 1; clampPageIndex(); saveState(); render(false); }
+
+  function resetPage(ev){
+    if(!ev.shiftKey){ showInfo("Note","To reset, hold the SHIFT key and click Reset Page.", false); return; }
+    var ok = confirm("Reset will clear answers on this page. Do you want to reset?");
+    if(!ok) return;
+
+    var pg = pages[state.pageIndex];
+    for(var i=0;i<pg.sentences.length;i++) state.blankFill[pg.sentences[i].blankKey] = "";
+    state.bankLeft[String(pg.page)] = pg.tokens.slice(0);
+    saveState();
+    render(true);
+  }
+
+  function fillAssessment(){
+    setHidden("tree_name", state.treeName);
+    setHidden("date", state.date);
+    setHidden("student_id", state.studentId);
+
+    var correctCount = 0;
+    var incorrectCount = 0;
+
+    for(var p=1;p<=pages.length;p++){
+      for(var b=1;b<=10;b++){
+        var key = "p" + String(p).padStart(2,"0") + "_b" + String(b).padStart(2,"0");
+        var studentWord = state.blankFill[key] || "";
+        var correctWord = correct[key] || "";
+        var result = "";
+        if(studentWord){
+          result = (studentWord === correctWord) ? "correct" : "incorrect";
+          if(result === "correct") correctCount++; else incorrectCount++;
+        }
+        setHidden(key + "_student", studentWord);
+        setHidden(key + "_correct", correctWord);
+        setHidden(key + "_result", result);
+      }
+    }
+
+    var percent = "";
+    var denom = correctCount + incorrectCount;
+    if(denom > 0) percent = String(Math.round((correctCount/denom)*100));
+    setHidden("percent_hidden", percent);
+  }
+
+  function showInfo(title, msg, confirmMode){
+    ovTitle.textContent = title;
+    ovMsg.textContent = msg;
+    overlay.classList.add("show");
+    if(confirmMode){ ovYes.style.display = ""; ovNo.style.display = ""; }
+    else { ovYes.style.display = "none"; ovNo.style.display = "none"; }
+  }
+  function hideOverlay(){ overlay.classList.remove("show"); }
+
+  ovNo.addEventListener("click", function(e){ e.preventDefault(); hideOverlay(); });
+  overlay.addEventListener("click", function(e){ if(e.target === overlay) hideOverlay(); });
+
+  function submitConfirmed(){
+    var tn = (state.treeName || "").trim();
+    var dt = (state.date || "").trim();
+    var sid = (state.studentId || "").trim();
+    if(!tn || !dt || !sid){
+      showInfo("Note","Please select a Tree Name, choose a Date, and type a Student ID before submitting.", false);
+      return;
+    }
+
+    fillAssessment();
+
+    var form = document.querySelector('form[name="sea-sender-bus-20x10-phonics"]');
+    if(!form){ showInfo("Note","Form not found.", false); return; }
+
+    var fd = new FormData(form);
+    var enc = new URLSearchParams();
+    fd.forEach(function(v,k){ enc.append(k, v); });
+
+    showInfo("Sending","Submitting now...", false);
+
+    fetch("/", {
+      method:"POST",
+      headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+      body: enc.toString()
+    })
+    .then(function(res){
+      if(res && res.ok) showInfo("Submitted","Submitted. Your teacher can view results in Netlify Forms.", false);
+      else showInfo("Note","Submit did not complete. If you are testing locally, this is expected. On Netlify it will record.", false);
+    })
+    .catch(function(){
+      showInfo("Note","Submit did not complete. If you are testing locally, this is expected. On Netlify it will record.", false);
+    });
+  }
+
+  function submitAsk(){
+    showInfo("Confirm Submit","Are you sure you want to submit?", true);
+    ovYes.onclick = function(e){ e.preventDefault(); hideOverlay(); submitConfirmed(); };
+  }
+
+  btnPrevTop.addEventListener("click", function(e){ e.preventDefault(); goPrev(); });
+  btnNextTop.addEventListener("click", function(e){ e.preventDefault(); goNext(); });
+  btnNextBottom.addEventListener("click", function(e){ e.preventDefault(); goNext(); });
+
+  btnReset.addEventListener("click", function(e){ e.preventDefault(); resetPage(e); });
+  btnSubmit.addEventListener("click", function(e){ e.preventDefault(); submitAsk(); });
+
+  elBankScroll.addEventListener("dragover", function(ev){ onBankDragOver(ev); });
+  elBankScroll.addEventListener("drop", function(ev){ onBankDrop(ev); });
+
+  elTextScroll.addEventListener("dragover", function(ev){ dragging.lastY = ev.clientY || 0; });
+  elBankScroll.addEventListener("dragover", function(ev){ dragging.lastY = ev.clientY || 0; });
+
+  elTree.addEventListener("change", function(){ state.treeName = elTree.value || ""; saveState(); });
+  elDate.addEventListener("change", function(){ state.date = elDate.value || ""; saveState(); });
+  elId.addEventListener("input", function(){ state.studentId = elId.value || ""; saveState(); });
+
+  loadState();
+  clampPageIndex();
+  render(false);
+  saveState();
+
+  setInterval(function(){ tickAutoScroll(); }, 30);
+})();
+</script>
+</body>
+</html>
